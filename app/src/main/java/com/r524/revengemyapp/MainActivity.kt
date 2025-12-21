@@ -9,7 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -35,30 +40,48 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuScreen() {
+    // 状態、変数定義
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val currentTime = remember { 
         mutableStateOf(LocalTime.now().format(timeFormatter)) 
     }
-    
+
+    // 副作用
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000)
             currentTime.value = LocalTime.now().format(timeFormatter)
         }
     }
-    
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(currentTime.value)
-        Button(onClick = { /* TODO: Implement Pomodoro Timer navigation */ }) {
-            Text("ポモドーロタイマー")
+
+    // UI構築
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                title = { Text("524 app") }
+            )
+        }
+    ) { paddingValues ->
+        Column(modifier = Modifier.padding(paddingValues)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(currentTime.value)
+                Button(onClick = { /* TODO: Implement Pomodoro Timer navigation */ }) {
+                    Text("ポモドーロタイマー")
+                }
+            }
         }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -21,6 +22,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +42,8 @@ import java.time.format.DateTimeFormatter
 import java.time.YearMonth
 import java.time.LocalDate
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneId
 import androidx.compose.foundation.border
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
@@ -60,6 +66,7 @@ fun MenuScreen() {
     // 状態、変数定義
     val showTimer = remember { mutableStateOf(false) }
     val showCalendar = remember { mutableStateOf(false) }
+    val showCountdown = remember { mutableStateOf(false) }
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val currentTime = remember { 
         mutableStateOf(LocalTime.now().format(timeFormatter)) 
@@ -80,6 +87,9 @@ fun MenuScreen() {
     } else if (showCalendar.value) {
         // カレンダー画面を表示
         CalendarScreen(onBack = { showCalendar.value = false })
+    } else if (showCountdown.value) {
+        // カウントダウン画面を表示
+        CountdownScreen(onBack = { showCountdown.value = false })
     } else {
         // メニュー画面を表示
         Scaffold(
@@ -108,7 +118,7 @@ fun MenuScreen() {
                     Button(onClick = { showCalendar.value = true }) {
                         Text("カレンダー")
                     }
-                    Button(onClick = { /* TODO: 画面遷移 */ }) {
+                    Button(onClick = { showCountdown.value = true }) {
                         Text("カウントダウン")
                     }
                 }
@@ -330,6 +340,138 @@ fun CalendarScreen(
                                 .padding(8.dp)
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CountdownScreen(
+    onBack: () -> Unit
+) {
+    // DatePickerの表示状態
+    val showDatePicker = remember { mutableStateOf(false) }
+    
+    // DatePickerの状態管理
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = System.currentTimeMillis()
+    )
+    
+    // 選択した日付を保存する状態
+    val selectedDateMillis = remember { mutableStateOf<Long?>(null) }
+    
+    // 日付をフォーマットする関数
+    fun formatDate(millis: Long?): String {
+        if (millis == null) return "日付をえらぼう🐟"
+        val date = Instant.ofEpochMilli(millis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+        val formatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
+        return date.format(formatter)
+    }
+    
+    // 残り日数を計算する関数（1日単位、時間と分は切り捨て）
+    fun calculateRemainingDays(selectedMillis: Long?): Long {
+        if (selectedMillis == null) return 0
+        
+        // 選択した日付を取得（LocalDateは日付のみなので、時間は自動的に0時0分0秒として扱われる）
+        val selectedDate = Instant.ofEpochMilli(selectedMillis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+        
+        // 現在の日付を取得
+        val currentDate = LocalDate.now()
+        
+        // 残り日数を計算（選択日 - 現在日）
+        val remainingDays = java.time.temporal.ChronoUnit.DAYS.between(currentDate, selectedDate)
+        
+        // 過去の日付が選択された場合は0を返す
+        return if (remainingDays < 0) 0 else remainingDays
+    }
+    
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("カウントダウン") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "戻る")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // 選択した日付と残り日数の表示
+            val remainingDays = calculateRemainingDays(selectedDateMillis.value)
+            if (selectedDateMillis.value != null) {
+                // 日付の表示（「まで」を追加）
+                Text(
+                    text = "${formatDate(selectedDateMillis.value)} まで",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+                
+                // 残り日数の表示
+                Text(
+                    text = if (remainingDays > 0) {
+                        "あと ${remainingDays} 日"
+                    } else {
+                        "選択した日付は過去です"
+                    },
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (remainingDays > 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
+            }
+            
+            // 日付選択ボタン
+            Button(onClick = { showDatePicker.value = true }) {
+                Text("日付を選択")
+            }
+            
+            // DatePickerDialog
+            if (showDatePicker.value) {
+                DatePickerDialog(
+                    onDismissRequest = { showDatePicker.value = false },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                // OKボタンで日付を確定
+                                selectedDateMillis.value = datePickerState.selectedDateMillis
+                                showDatePicker.value = false
+                            },
+                            enabled = datePickerState.selectedDateMillis != null
+                        ) {
+                            Text("OK")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDatePicker.value = false }) {
+                            Text("キャンセル")
+                        }
+                    }
+                ) {
+                    DatePicker(state = datePickerState)
                 }
             }
         }

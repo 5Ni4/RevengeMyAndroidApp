@@ -111,6 +111,23 @@ fun formatTimeMMSS(seconds: Int): String {
 fun TimerScreen(
     onBack: () -> Unit
 ) {
+    // タイマーの状態管理
+    val remainingSeconds = remember { mutableStateOf(0) } // 残り秒数
+    val isRunning = remember { mutableStateOf(false) } // タイマーが動作中か
+
+    // カウントダウンの処理
+    LaunchedEffect(isRunning.value) {
+        if (isRunning.value && remainingSeconds.value > 0) {
+            while (remainingSeconds.value > 0 && isRunning.value) {
+                delay(1000)
+                remainingSeconds.value--
+            }
+            // 0になったら停止
+            if (remainingSeconds.value == 0) {
+                isRunning.value = false
+            }
+        }
+    }
     // UI構築
     Scaffold(
         topBar = {
@@ -138,7 +155,7 @@ fun TimerScreen(
         ) {
             // タイマー表示（MM:SS形式）
             Text(
-                text = formatTimeMMSS(0),
+                text = formatTimeMMSS(remainingSeconds.value),
                 fontSize = 64.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 48.dp)
@@ -151,8 +168,11 @@ fun TimerScreen(
             ) {
                 listOf(1, 5, 10, 30).forEach { minutes ->
                     Button(
-                        onClick = { /* TODO: 時間設定 */ },
-                        enabled = true
+                        onClick = {
+                            remainingSeconds.value = minutes * 60
+                            isRunning.value = false
+                        },
+                        enabled = !isRunning.value
                     ) {
                         Text("${minutes}分")
                     }
@@ -166,16 +186,23 @@ fun TimerScreen(
             ) {
                 // スタート/ストップボタン
                 Button(
-                    onClick = { /* TODO: スタート/ストップ */ },
-                    enabled = false
+                    onClick = {
+                        if (remainingSeconds.value > 0) {
+                            isRunning.value = !isRunning.value
+                        }
+                    },
+                    enabled = remainingSeconds.value > 0
                 ) {
-                    Text("スタート")
+                    Text(if (isRunning.value) "ストップ" else "スタート")
                 }
                 
                 // リセットボタン
                 Button(
-                    onClick = { /* TODO: リセット */ },
-                    enabled = false
+                    onClick = {
+                        remainingSeconds.value = 0
+                        isRunning.value = false
+                    },
+                    enabled = !isRunning.value && remainingSeconds.value > 0
                 ) {
                     Text("リセット")
                 }

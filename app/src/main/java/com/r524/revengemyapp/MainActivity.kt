@@ -372,6 +372,25 @@ fun CountdownScreen(
         return date.format(formatter)
     }
     
+    // 残り日数を計算する関数（1日単位、時間と分は切り捨て）
+    fun calculateRemainingDays(selectedMillis: Long?): Long {
+        if (selectedMillis == null) return 0
+        
+        // 選択した日付を取得（LocalDateは日付のみなので、時間は自動的に0時0分0秒として扱われる）
+        val selectedDate = Instant.ofEpochMilli(selectedMillis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+        
+        // 現在の日付を取得
+        val currentDate = LocalDate.now()
+        
+        // 残り日数を計算（選択日 - 現在日）
+        val remainingDays = java.time.temporal.ChronoUnit.DAYS.between(currentDate, selectedDate)
+        
+        // 過去の日付が選択された場合は0を返す
+        return if (remainingDays < 0) 0 else remainingDays
+    }
+    
     Scaffold(
         topBar = {
             TopAppBar(
@@ -396,13 +415,34 @@ fun CountdownScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 選択した日付の表示
-            Text(
-                text = "えらんだ日付: ${formatDate(selectedDateMillis.value)}",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
+            // 選択した日付と残り日数の表示
+            val remainingDays = calculateRemainingDays(selectedDateMillis.value)
+            if (selectedDateMillis.value != null) {
+                // 日付の表示（「まで」を追加）
+                Text(
+                    text = "${formatDate(selectedDateMillis.value)} まで",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+                
+                // 残り日数の表示
+                Text(
+                    text = if (remainingDays > 0) {
+                        "あと ${remainingDays} 日"
+                    } else {
+                        "選択した日付は過去です"
+                    },
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (remainingDays > 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
+            }
             
             // 日付選択ボタン
             Button(onClick = { showDatePicker.value = true }) {

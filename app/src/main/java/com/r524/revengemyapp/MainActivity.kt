@@ -78,8 +78,14 @@ fun MenuScreen() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(currentTime.value)
-                Button(onClick = { /* TODO: Implement Pomodoro Timer navigation */ }) {
-                    Text("ポモドーロタイマー")
+                Button(onClick = { /* TODO: 画面遷移 */ }) {
+                    Text("タイマー")
+                }
+                Button(onClick = { /* TODO: 画面遷移 */ }) {
+                    Text("カレンダー")
+                }
+                Button(onClick = { /* TODO: 画面遷移 */ }) {
+                    Text("カウントダウン")
                 }
             }
         }

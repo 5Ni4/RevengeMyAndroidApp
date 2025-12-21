@@ -228,6 +228,27 @@ fun TimerScreen(
 fun CalendarScreen(
     onBack: () -> Unit
 ) {
+    // 現在の年月を取得
+    val currentDate = remember { LocalDate.now() }
+    val yearMonth = YearMonth.from(currentDate)
+    
+    // その月の最初の日と最後の日を取得
+    val firstDayOfMonth = yearMonth.atDay(1)
+    val lastDayOfMonth = yearMonth.atEndOfMonth()
+    
+    // カレンダーの最初の日（月の最初の日が属する週の月曜日）
+    val firstDayOfCalendar = firstDayOfMonth.with(DayOfWeek.MONDAY)
+    
+    // カレンダーの最後の日（月の最後の日が属する週の日曜日）
+    val lastDayOfCalendar = lastDayOfMonth.with(DayOfWeek.SUNDAY)
+    
+    // 表示する日付のリストを作成
+    val calendarDays = remember {
+        generateSequence(firstDayOfCalendar) { it.plusDays(1) }
+            .takeWhile { it <= lastDayOfCalendar }
+            .toList()
+    }
+    
     Scaffold(
         topBar = {
             TopAppBar(

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -35,6 +36,11 @@ import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.YearMonth
+import java.time.LocalDate
+import java.time.DayOfWeek
+import androidx.compose.foundation.border
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -269,14 +275,63 @@ fun CalendarScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(16.dp)
         ) {
+            // 年月の表示
             Text(
-                text = "ここにカレンダーがでるよ",
-                fontSize = 18.sp
+                text = "${yearMonth.year}年${yearMonth.monthValue}月",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 16.dp)
             )
+            
+            // 曜日ヘッダー
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                listOf("月", "火", "水", "木", "金", "土", "日").forEach { dayOfWeek ->
+                    Text(
+                        text = dayOfWeek,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(4.dp)
+                    )
+                }
+            }
+            
+            // カレンダーのグリッド表示
+            calendarDays.chunked(7).forEach { week ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    week.forEach { date ->
+                        val isCurrentMonth = date.month == yearMonth.month
+                        Text(
+                            text = if (isCurrentMonth) date.dayOfMonth.toString() else "",
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Center,
+                            color = if (isCurrentMonth) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                Color.Gray
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(8.dp)
+                                .border(
+                                    width = 1.dp,
+                                    color = Color.LightGray
+                                )
+                                .padding(8.dp)
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -42,6 +42,8 @@ import java.time.format.DateTimeFormatter
 import java.time.YearMonth
 import java.time.LocalDate
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneId
 import androidx.compose.foundation.border
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
@@ -357,6 +359,19 @@ fun CountdownScreen(
         initialSelectedDateMillis = System.currentTimeMillis()
     )
     
+    // 選択した日付を保存する状態
+    val selectedDateMillis = remember { mutableStateOf<Long?>(null) }
+    
+    // 日付をフォーマットする関数
+    fun formatDate(millis: Long?): String {
+        if (millis == null) return "日付をえらぼう🐟"
+        val date = Instant.ofEpochMilli(millis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+        val formatter = DateTimeFormatter.ofPattern("yyyy年MM月dd日")
+        return date.format(formatter)
+    }
+    
     Scaffold(
         topBar = {
             TopAppBar(
@@ -381,6 +396,14 @@ fun CountdownScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // 選択した日付の表示
+            Text(
+                text = "えらんだ日付: ${formatDate(selectedDateMillis.value)}",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 24.dp)
+            )
+            
             // 日付選択ボタン
             Button(onClick = { showDatePicker.value = true }) {
                 Text("日付を選択")
@@ -391,7 +414,14 @@ fun CountdownScreen(
                 DatePickerDialog(
                     onDismissRequest = { showDatePicker.value = false },
                     confirmButton = {
-                        TextButton(onClick = { showDatePicker.value = false }) {
+                        TextButton(
+                            onClick = {
+                                // OKボタンで日付を確定
+                                selectedDateMillis.value = datePickerState.selectedDateMillis
+                                showDatePicker.value = false
+                            },
+                            enabled = datePickerState.selectedDateMillis != null
+                        ) {
                             Text("OK")
                         }
                     },

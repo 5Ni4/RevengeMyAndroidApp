@@ -106,6 +106,84 @@ fun formatTimeMMSS(seconds: Int): String {
     return String.format("%02d:%02d", minutes, remainingSeconds)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TimerScreen(
+    onBack: () -> Unit
+) {
+    // UI構築
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("タイマー") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "戻る")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // タイマー表示（MM:SS形式）
+            Text(
+                text = formatTimeMMSS(0),
+                fontSize = 64.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 48.dp)
+            )
+            
+            // 時間設定ボタン（分単位）
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 24.dp)
+            ) {
+                listOf(1, 5, 10, 30).forEach { minutes ->
+                    Button(
+                        onClick = { /* TODO: 時間設定 */ },
+                        enabled = true
+                    ) {
+                        Text("${minutes}分")
+                    }
+                }
+            }
+            
+            // コントロールボタン
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(bottom = 24.dp)
+            ) {
+                // スタート/ストップボタン
+                Button(
+                    onClick = { /* TODO: スタート/ストップ */ },
+                    enabled = false
+                ) {
+                    Text("スタート")
+                }
+                
+                // リセットボタン
+                Button(
+                    onClick = { /* TODO: リセット */ },
+                    enabled = false
+                ) {
+                    Text("リセット")
+                }
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun MenuScreenPreview() {

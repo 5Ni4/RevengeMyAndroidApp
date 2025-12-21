@@ -99,6 +99,13 @@ fun MenuScreen() {
     }
 }
 
+// 秒数をMM:SS形式の文字列に変換する関数
+fun formatTimeMMSS(seconds: Int): String {
+    val minutes = seconds / 60
+    val remainingSeconds = seconds % 60
+    return String.format("%02d:%02d", minutes, remainingSeconds)
+}
+
 @Preview(showBackground = true)
 @Composable
 fun MenuScreenPreview() {

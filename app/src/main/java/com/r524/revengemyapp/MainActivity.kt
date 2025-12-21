@@ -64,6 +64,7 @@ fun MenuScreen() {
     // 状態、変数定義
     val showTimer = remember { mutableStateOf(false) }
     val showCalendar = remember { mutableStateOf(false) }
+    val showCountdown = remember { mutableStateOf(false) }
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val currentTime = remember { 
         mutableStateOf(LocalTime.now().format(timeFormatter)) 
@@ -84,6 +85,9 @@ fun MenuScreen() {
     } else if (showCalendar.value) {
         // カレンダー画面を表示
         CalendarScreen(onBack = { showCalendar.value = false })
+    } else if (showCountdown.value) {
+        // カウントダウン画面を表示
+        CountdownScreen(onBack = { showCountdown.value = false })
     } else {
         // メニュー画面を表示
         Scaffold(
@@ -112,7 +116,7 @@ fun MenuScreen() {
                     Button(onClick = { showCalendar.value = true }) {
                         Text("カレンダー")
                     }
-                    Button(onClick = { /* TODO: 画面遷移 */ }) {
+                    Button(onClick = { showCountdown.value = true }) {
                         Text("カウントダウン")
                     }
                 }

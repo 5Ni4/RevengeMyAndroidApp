@@ -34,6 +34,7 @@ import com.r524.revengemyapp.ui.theme.RevengeMyAppTheme
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.YearMonth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +53,7 @@ class MainActivity : ComponentActivity() {
 fun MenuScreen() {
     // 状態、変数定義
     val showTimer = remember { mutableStateOf(false) }
+    val showCalendar = remember { mutableStateOf(false) }
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val currentTime = remember { 
         mutableStateOf(LocalTime.now().format(timeFormatter)) 
@@ -69,6 +71,9 @@ fun MenuScreen() {
     if (showTimer.value) {
         // タイマー画面を表示
         TimerScreen(onBack = { showTimer.value = false })
+    } else if (showCalendar.value) {
+        // カレンダー画面を表示
+        CalendarScreen(onBack = { showCalendar.value = false })
     } else {
         // メニュー画面を表示
         Scaffold(
@@ -94,7 +99,7 @@ fun MenuScreen() {
                     Button(onClick = { showTimer.value = true }) {
                         Text("タイマー")
                     }
-                    Button(onClick = { /* TODO: 画面遷移 */ }) {
+                    Button(onClick = { showCalendar.value = true }) {
                         Text("カレンダー")
                     }
                     Button(onClick = { /* TODO: 画面遷移 */ }) {
@@ -214,6 +219,43 @@ fun TimerScreen(
                     Text("リセット")
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CalendarScreen(
+    onBack: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("カレンダー") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "戻る")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "ここにカレンダーがでるよ",
+                fontSize = 18.sp
+            )
         }
     }
 }

@@ -111,7 +111,12 @@ fun MenuScreen() {
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(currentTime.value)
+                    Text(
+                        text = currentTime.value,
+                        fontSize = 48.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(vertical = 24.dp, horizontal = 16.dp)
+                    )
                     Button(onClick = { showTimer.value = true }) {
                         Text("タイマー")
                     }

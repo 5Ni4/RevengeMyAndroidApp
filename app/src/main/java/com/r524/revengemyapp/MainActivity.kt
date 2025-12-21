@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -34,6 +35,12 @@ import com.r524.revengemyapp.ui.theme.RevengeMyAppTheme
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.YearMonth
+import java.time.LocalDate
+import java.time.DayOfWeek
+import androidx.compose.foundation.border
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +59,7 @@ class MainActivity : ComponentActivity() {
 fun MenuScreen() {
     // 状態、変数定義
     val showTimer = remember { mutableStateOf(false) }
+    val showCalendar = remember { mutableStateOf(false) }
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val currentTime = remember { 
         mutableStateOf(LocalTime.now().format(timeFormatter)) 
@@ -69,6 +77,9 @@ fun MenuScreen() {
     if (showTimer.value) {
         // タイマー画面を表示
         TimerScreen(onBack = { showTimer.value = false })
+    } else if (showCalendar.value) {
+        // カレンダー画面を表示
+        CalendarScreen(onBack = { showCalendar.value = false })
     } else {
         // メニュー画面を表示
         Scaffold(
@@ -94,7 +105,7 @@ fun MenuScreen() {
                     Button(onClick = { showTimer.value = true }) {
                         Text("タイマー")
                     }
-                    Button(onClick = { /* TODO: 画面遷移 */ }) {
+                    Button(onClick = { showCalendar.value = true }) {
                         Text("カレンダー")
                     }
                     Button(onClick = { /* TODO: 画面遷移 */ }) {
@@ -212,6 +223,113 @@ fun TimerScreen(
                     enabled = !isRunning.value && remainingSeconds.value > 0
                 ) {
                     Text("リセット")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CalendarScreen(
+    onBack: () -> Unit
+) {
+    // 現在の年月を取得
+    val currentDate = remember { LocalDate.now() }
+    val yearMonth = YearMonth.from(currentDate)
+    
+    // その月の最初の日と最後の日を取得
+    val firstDayOfMonth = yearMonth.atDay(1)
+    val lastDayOfMonth = yearMonth.atEndOfMonth()
+    
+    // カレンダーの最初の日（月の最初の日が属する週の月曜日）
+    val firstDayOfCalendar = firstDayOfMonth.with(DayOfWeek.MONDAY)
+    
+    // カレンダーの最後の日（月の最後の日が属する週の日曜日）
+    val lastDayOfCalendar = lastDayOfMonth.with(DayOfWeek.SUNDAY)
+    
+    // 表示する日付のリストを作成
+    val calendarDays = remember {
+        generateSequence(firstDayOfCalendar) { it.plusDays(1) }
+            .takeWhile { it <= lastDayOfCalendar }
+            .toList()
+    }
+    
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("カレンダー") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "戻る")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+        ) {
+            // 年月の表示
+            Text(
+                text = "${yearMonth.year}年${yearMonth.monthValue}月",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+            
+            // 曜日ヘッダー
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                listOf("月", "火", "水", "木", "金", "土", "日").forEach { dayOfWeek ->
+                    Text(
+                        text = dayOfWeek,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(4.dp)
+                    )
+                }
+            }
+            
+            // カレンダーのグリッド表示
+            calendarDays.chunked(7).forEach { week ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    week.forEach { date ->
+                        val isCurrentMonth = date.month == yearMonth.month
+                        Text(
+                            text = if (isCurrentMonth) date.dayOfMonth.toString() else "",
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Center,
+                            color = if (isCurrentMonth) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                Color.Gray
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(8.dp)
+                                .border(
+                                    width = 1.dp,
+                                    color = Color.LightGray
+                                )
+                                .padding(8.dp)
+                        )
+                    }
                 }
             }
         }

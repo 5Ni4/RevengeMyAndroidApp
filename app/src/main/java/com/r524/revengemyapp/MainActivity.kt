@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MenuScreen() {
     // 状態、変数定義
+    val showTimer = remember { mutableStateOf(false) }
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val currentTime = remember { 
         mutableStateOf(LocalTime.now().format(timeFormatter)) 
@@ -65,34 +66,40 @@ fun MenuScreen() {
     }
 
     // UI構築
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ),
-                title = { Text("524 app") }
-            )
-        }
-    ) { paddingValues ->
-        Column(modifier = Modifier.padding(paddingValues)) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(currentTime.value)
-                Button(onClick = { /* TODO: 画面遷移 */ }) {
-                    Text("タイマー")
-                }
-                Button(onClick = { /* TODO: 画面遷移 */ }) {
-                    Text("カレンダー")
-                }
-                Button(onClick = { /* TODO: 画面遷移 */ }) {
-                    Text("カウントダウン")
+    if (showTimer.value) {
+        // タイマー画面を表示
+        TimerScreen(onBack = { showTimer.value = false })
+    } else {
+        // メニュー画面を表示
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    title = { Text("524 app") }
+                )
+            }
+        ) { paddingValues ->
+            Column(modifier = Modifier.padding(paddingValues)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(currentTime.value)
+                    Button(onClick = { showTimer.value = true }) {
+                        Text("タイマー")
+                    }
+                    Button(onClick = { /* TODO: 画面遷移 */ }) {
+                        Text("カレンダー")
+                    }
+                    Button(onClick = { /* TODO: 画面遷移 */ }) {
+                        Text("カウントダウン")
+                    }
                 }
             }
         }
